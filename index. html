@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101014">
+<title>a little letter for you</title>
+<style>
+:root{--bg:#101014;--panel:#19191f;--paper:#f4eee5;--ink:#332d2a;--muted:#aaa2a0;--rose:#c78b91;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#29202a 0%,#15141a 42%,#0d0d11 100%);color:#f4eef0;font-family:Georgia,"Times New Roman",serif;display:flex;align-items:center;justify-content:center;padding:26px 16px}
+main{width:min(100%,440px);text-align:center}
+.eyebrow{font:10px/1.5 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#b9a6aa;margin-bottom:13px}
+h1{font-size:clamp(25px,7vw,34px);font-weight:400;letter-spacing:.2px;margin:0 0 9px}
+.sub{font:12px/1.7 Arial,sans-serif;color:#aaa2a8;margin:0 0 28px}
+.panel{background:rgba(25,24,31,.78);border:1px solid var(--line);border-radius:22px;padding:25px 20px;box-shadow:0 22px 70px rgba(0,0,0,.35);backdrop-filter:blur(12px)}
+#lock{display:block}
+.dots{display:flex;justify-content:center;gap:11px;margin:8px 0 21px}
+.dot{width:9px;height:9px;border:1px solid #b98b91;border-radius:50%;transition:.2s}
+.dot.filled{background:#c78b91;box-shadow:0 0 10px #c78b9180}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:auto}
+.key{border:1px solid rgba(255,255,255,.09);background:#24232b;color:#f4eef0;border-radius:13px;height:49px;font:17px Arial,sans-serif;cursor:pointer;transition:transform .12s,background .12s}
+.key:active{transform:scale(.96);background:#39313a}
+.key.alt{font-size:11px;letter-spacing:1px;color:#c9afb3}
+.hint{font:11px Arial,sans-serif;color:#8e858d;margin:17px 0 0;min-height:14px}
+#envelopeView{display:none}
+.envelope-wrap{padding:16px 4px 7px}
+.envelope{position:relative;width:min(100%,280px);height:178px;margin:8px auto 22px;cursor:pointer;filter:drop-shadow(0 17px 22px #0008)}
+.env-base{position:absolute;inset:0;background:#b68c8c;border-radius:7px;overflow:hidden}
+.env-base:before,.env-base:after{content:"";position:absolute;bottom:0;width:0;height:0;border-style:solid}
+.env-base:before{left:0;border-width:89px 140px 0 0;border-color:transparent #d4b1aa transparent transparent}
+.env-base:after{right:0;border-width:89px 0 0 140px;border-color:transparent transparent transparent #c79b98}
+.env-front{position:absolute;inset:0;background:#c99e9b;clip-path:polygon(0 100%,50% 40%,100% 100%);z-index:3}
+.env-flap{position:absolute;inset:0;background:#d9b5ad;clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .65s ease;z-index:4}
+.seal{position:absolute;z-index:5;left:50%;top:57%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#8f5e68;color:#f8e9e5;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 8px #0003;transition:opacity .25s}
+.envelope.open .env-flap{transform:rotateX(180deg);z-index:1}
+.envelope.open .seal{opacity:0}
+.tap{font:11px Arial,sans-serif;letter-spacing:2px;color:#c4aeb2;text-transform:uppercase}
+#letterView{display:none;text-align:left}
+.paper{background:var(--paper);color:var(--ink);border-radius:4px;padding:clamp(22px,6vw,32px) clamp(19px,6vw,30px);box-shadow:0 14px 40px #0005;position:relative}
+.paper:before{content:"";position:absolute;inset:7px;border:1px solid rgba(95,70,63,.12);pointer-events:none}
+.paper-top{text-align:center;font:9px Arial,sans-serif;letter-spacing:2.5px;color:#927c78;text-transform:uppercase;margin:2px 0 23px}
+.letter-text{font-size:15px;line-height:1.85;white-space:normal}
+.letter-text p{margin:0 0 17px}
+.letter-text p:last-child{margin-bottom:0}
+.sign{text-align:right;margin-top:25px;font-style:italic;color:#876b6d;font-size:15px}
+.footer{font:10px Arial,sans-serif;letter-spacing:1.6px;color:#8e858d;text-align:center;margin:22px 0 0}
+#again{display:none;margin:18px auto 0;background:transparent;color:#bda6aa;border:1px solid #ffffff25;border-radius:20px;padding:9px 16px;font:11px Arial,sans-serif;letter-spacing:1px;cursor:pointer}
+@media(max-width:360px){.panel{padding:21px 14px}.letter-text{font-size:14px;line-height:1.8}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">a small thing, from me</div>
+  <h1>for someone special</h1>
+  <p class="sub">there's something i've been keeping in words.</p>
+
+  <section class="panel" id="lock" aria-label="pin screen">
+    <div class="eyebrow">a little secret</div>
+    <p class="sub">masukkan pin untuk membuka surat</p>
+    <div class="dots" id="dots" aria-label="7 digit pin">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <div class="keypad">
+      <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+      <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+      <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+      <button class="key alt" data-key="clear">clear</button><button class="key" data-key="0">0</button><button class="key alt" data-key="back">⌫</button>
+    </div>
+    <p class="hint" id="hint">seven little numbers.</p>
+  </section>
+
+  <section class="panel" id="envelopeView">
+    <div class="envelope-wrap">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="buka amplop">
+        <div class="env-base"></div><div class="env-flap"></div><div class="env-front"></div><div class="seal">♡</div>
+      </div>
+      <div class="tap">tap to open</div>
+    </div>
+  </section>
+
+  <section class="panel" id="letterView">
+    <article class="paper">
+      <div class="paper-top">a letter, from the heart</div>
+      <div class="letter-text">
+        <p>jujur, aku sendiri ga pernah nyangka bisa punya perasaan selama ini ke kamu. mungkin awalnya cuma rasa suka biasa, tapi ternyata makin hari, perasaan itu punya ceritanya sendiri.</p>
+        <p>ada satu hal yang mungkin kamu ga tau, semenjak aku suka sama kamu, aku jadi lebih sering nulis puisi. lucunya, hampir semua puisi yang aku buat selalu punya sedikit bagian tentang kamu. even when i try to write something else, somehow your name always finds its way into my poems.</p>
+        <p>aku ga tau sampe kapan perasaan ini bakal terus ada, tapi buat sekarang aku masih seneng nyimpen cerita ini. bukan karena aku ga mau cerita, cuma ada beberapa hal yang emang butuh waktu sampe akhirnya berani aku kasih tau ke kamu.</p>
+        <p>i don't know what the future holds, but i'm glad that you became one of the reasons behind my little poems. ♡</p>
+        <p>kalo ada yang ga ngerti, translate aja gapapa.</p>
+        <p>aku tau kamu punya pacar, jangan kasi tau pacar kamu ya, hehe.</p>
+      </div>
+      <div class="sign">— someone</div>
+    </article>
+    <div class="footer">take your time. no reply is expected.</div>
+  </section>
+  <button id="again" type="button">kembali ke awal</button>
+</main>
+<script>
+const correctPin = "1322013";
+let entered = "";
+const lock = document.getElementById("lock");
+const envelopeView = document.getElementById("envelopeView");
+const letterView = document.getElementById("letterView");
+const hint = document.getElementById("hint");
+const dots = [...document.querySelectorAll(".dot")];
+const again = document.getElementById("again");
+
+function renderDots(){ dots.forEach((d,i)=>d.classList.toggle("filled",i<entered.length)); }
+function resetPin(){ entered=""; renderDots(); hint.textContent="seven little numbers."; }
+function pressKey(key){
+  if(key==="clear"){resetPin();return;}
+  if(key==="back"){entered=entered.slice(0,-1);renderDots();return;}
+  if(entered.length>=7)return;
+  entered+=key;renderDots();
+  if(entered.length===7){
+    if(entered===correctPin){
+      lock.style.display="none";
+      envelopeView.style.display="block";
+      again.style.display="inline-block";
+    }else{
+      hint.textContent="pin belum tepat. coba lagi.";
+      setTimeout(resetPin,650);
+    }
+  }
+}
+document.querySelectorAll("[data-key]").forEach(b=>b.addEventListener("click",()=>pressKey(b.dataset.key)));
+const envelope=document.getElementById("envelope");
+function openEnvelope(){
+  if(envelope.classList.contains("open"))return;
+  envelope.classList.add("open");
+  setTimeout(()=>{envelopeView.style.display="none";letterView.style.display="block";},650);
+}
+envelope.addEventListener("click",openEnvelope);
+envelope.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEnvelope();}});
+again.addEventListener("click",()=>{
+  letterView.style.display="none";envelopeView.style.display="none";lock.style.display="block";
+  envelope.classList.remove("open");resetPin();again.style.display="none";
+});
+</script>
+</body>
+</html>
